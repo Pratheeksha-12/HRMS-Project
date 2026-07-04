@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Employees</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f4f8ff;
+padding:20px;
+}
+
+input,button{
+padding:10px;
+margin:5px;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+background:white;
+}
+
+th{
+background:#0056b3;
+color:white;
+padding:10px;
+}
+
+td{
+text-align:center;
+padding:10px;
+border:1px solid #ddd;
+}
+
+button{
+cursor:pointer;
+}
+
+.edit{background:green;color:white;border:none;}
+.delete{background:red;color:white;border:none;}
+.add{background:#0056b3;color:white;border:none;}
+</style>
+</head>
+
+<body>
+
+<h2>Employee Management</h2>
+
+<!-- INPUTS -->
+<input type="text" id="empId" placeholder="Employee ID">
+<input type="text" id="empName" placeholder="Name">
+<input type="text" id="empDept" placeholder="Department">
+
+<button class="add" onclick="addEmployee()">Add Employee</button>
+
+<!-- TABLE -->
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Department</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+<script>
+
+function addEmployee(){
+
+let id=document.getElementById("empId").value;
+let name=document.getElementById("empName").value;
+let dept=document.getElementById("empDept").value;
+
+if(id=="" || name=="" || dept==""){
+alert("Please fill all fields");
+return;
+}
+
+let row=document.createElement("tr");
+
+row.innerHTML=`
+<td>${id}</td>
+<td>${name}</td>
+<td>${dept}</td>
+<td>
+<button class="edit" onclick="editEmployee(this)">Edit</button>
+<button class="delete" onclick="deleteEmployee(this)">Delete</button>
+</td>
+`;
+
+document.getElementById("tableBody").appendChild(row);
+
+// clear inputs
+document.getElementById("empId").value="";
+document.getElementById("empName").value="";
+document.getElementById("empDept").value="";
+}
+
+function deleteEmployee(btn){
+btn.parentElement.parentElement.remove();
+}
+
+function editEmployee(btn){
+
+let row = btn.parentElement.parentElement;
+
+let id = prompt("Edit ID", row.children[0].innerText);
+let name = prompt("Edit Name", row.children[1].innerText);
+let dept = prompt("Edit Department", row.children[2].innerText);
+
+if(id && name && dept){
+row.children[0].innerText = id;
+row.children[1].innerText = name;
+row.children[2].innerText = dept;
+}
+}
+
+</script>
+
+</body>
+</html>

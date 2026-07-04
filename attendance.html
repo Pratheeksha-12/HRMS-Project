@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Management</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f6fb;
+padding:20px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+background:#fff;
+padding:20px;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,.1);
+}
+
+h2{
+color:#007bff;
+margin-bottom:20px;
+}
+
+.top-bar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+input[type=date]{
+padding:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+color:#fff;
+margin-left:5px;
+}
+
+.save{
+background:#007bff;
+}
+
+.pdf{
+background:#dc3545;
+}
+
+.excel{
+background:#28a745;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th{
+background:#007bff;
+color:white;
+padding:12px;
+}
+
+td{
+padding:12px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+select{
+padding:6px;
+border-radius:5px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Attendance Management</h2>
+
+<div class="top-bar">
+
+<input type="date" id="attDate">
+
+<div>
+<button class="save" onclick="saveAttendance()">Save Attendance</button>
+<button class="pdf">Export PDF</button>
+<button class="excel">Export Excel</button>
+</div>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Employee ID</th>
+<th>Name</th>
+<th>Department</th>
+<th>Status</th>
+</tr>
+
+</thead>
+
+<tbody id="empTable">
+
+</tbody>
+
+</table>
+
+</div>
+<script>
+
+// Load employees from localStorage
+let employees = JSON.parse(localStorage.getItem("employees")) || [];
+
+// Get table body
+let table = document.getElementById("empTable");
+
+// Display employees
+function loadEmployees(){
+
+table.innerHTML = "";
+
+employees.forEach(function(emp,index){
+
+table.innerHTML += `
+<tr>
+<td>${emp.id}</td>
+<td>${emp.name}</td>
+<td>${emp.dept}</td>
+<td>
+<select id="status${index}">
+<option value="Present">Present</option>
+<option value="Absent">Absent</option>
+<option value="Leave">Leave</option>
+</select>
+</td>
+</tr>
+`;
+
+});
+
+}
+
+loadEmployees();
+
+// Save Attendance
+function saveAttendance(){
+
+let date = document.getElementById("attDate").value;
+
+if(date==""){
+alert("Please Select Date");
+return;
+}
+
+let attendance = [];
+
+employees.forEach(function(emp,index){
+
+attendance.push({
+id:emp.id,
+name:emp.name,
+dept:emp.dept,
+status:document.getElementById("status"+index).value,
+date:date
+});
+
+});
+
+localStorage.setItem("attendance_"+date, JSON.stringify(attendance));
+
+alert("Attendance Saved Successfully!");
+
+}
+
+</script>
+
+</body>
+</html>
+</script>
+
+</body>
+</html>

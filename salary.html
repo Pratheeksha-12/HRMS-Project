@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salary Management</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f6fb;
+padding:30px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 4px 15px rgba(0,0,0,.15);
+}
+
+h2{
+color:#0056b3;
+margin-bottom:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th{
+background:#0056b3;
+color:white;
+padding:12px;
+}
+
+td{
+padding:12px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+button{
+padding:8px 15px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.download{
+background:#28a745;
+color:white;
+}
+
+.download:hover{
+background:#218838;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Salary Management</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Department</th>
+<th>Basic Salary</th>
+<th>ESIC</th>
+<th>Net Salary</th>
+<th>Payslip</th>
+</tr>
+
+</thead>
+
+<tbody id="salaryTable">
+</tbody>
+
+</table>
+
+</div>
+<script>
+
+let employees = JSON.parse(localStorage.getItem("employees")) || [];
+
+let table = document.getElementById("salaryTable");
+
+employees.forEach(emp => {
+
+let basic = Number(emp.salary) || 0;
+let hra = basic * 0.20;
+let bonus = 2000;
+let gross = basic + hra + bonus;
+let esic = basic * 0.02;
+let pf = basic * 0.12;
+let totalDeduction = esic + pf;
+let net = gross - totalDeduction;
+
+let row = document.createElement("tr");
+
+row.innerHTML = `
+<td>${emp.id}</td>
+<td>${emp.name}</td>
+<td>${emp.dept}</td>
+<td>Rs. ${basic.toFixed(2)}</td>
+<td>Rs. ${esic.toFixed(2)}</td>
+<td>Rs. ${net.toFixed(2)}</td>
+<td>
+<button class="download"
+onclick="downloadPayslip(
+'${emp.id}',
+'${emp.name}',
+'${emp.dept}',
+'${emp.des}',
+${basic},
+${hra},
+${bonus},
+${gross},
+${esic},
+${pf},
+${totalDeduction},
+${net}
+)">
+Download
+</button>
+</td>
+`;
+
+table.appendChild(row);
+
+});
+
+function downloadPayslip(id,name,dept,des,basic,hra,bonus,gross,esic,pf,deduction,net){
+
+const { jsPDF } = window.jspdf;
+
+const doc = new jsPDF();
+
+doc.setFillColor(0,86,179);
+doc.rect(0,0,210,25,"F");
+
+doc.setTextColor(255,255,255);
+doc.setFontSize(20);
+doc.text("AMMA ENTERPRISES",20,16);
+
+doc.setTextColor(0,0,0);
+
+doc.setFontSize(16);
+doc.text("EMPLOYEE PAYSLIP",65,35);
+
+doc.setFontSize(12);
+
+doc.text("Employee ID : " + id,20,50);
+doc.text("Employee Name : " + name,20,60);
+doc.text("Department : " + dept,20,70);
+doc.text("Designation : " + des,20,80);
+doc.text("Date : " + new Date().toLocaleDateString(),20,90);
+
+doc.line(20,100,190,100);
+
+doc.text("EARNINGS",20,110);
+
+doc.text("Basic Salary",20,120);
+doc.text("Rs. "+basic.toFixed(2),150,120);
+
+doc.text("HRA (20%)",20,130);
+doc.text("Rs. "+hra.toFixed(2),150,130);
+
+doc.text("Bonus",20,140);
+doc.text("Rs. "+bonus.toFixed(2),150,140);
+
+doc.text("Gross Salary",20,150);
+doc.text("Rs. "+gross.toFixed(2),150,150);
+
+doc.line(20,160,190,160);
+
+doc.text("DEDUCTIONS",20,170);
+
+doc.text("ESIC (2%)",20,180);
+doc.text("Rs. "+esic.toFixed(2),150,180);
+
+doc.text("PF (12%)",20,190);
+doc.text("Rs. "+pf.toFixed(2),150,190);
+
+doc.text("Total Deduction",20,200);
+doc.text("Rs. "+deduction.toFixed(2),150,200);
+
+doc.setFontSize(14);
+doc.text("NET SALARY : Rs. "+net.toFixed(2),20,220);
+
+doc.text("HR Signature",140,260);
+doc.line(140,255,190,255);
+
+doc.save(name+"_Payslip.pdf");
+
+}
+
+</script>
+
+</body>
+</html>
